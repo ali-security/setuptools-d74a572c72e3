@@ -921,6 +921,14 @@ class TestBuildMetaBackend:
 class TestBuildMetaLegacyBackend(TestBuildMetaBackend):
     backend_name = 'setuptools.build_meta:__legacy__'
 
+    @pytest.mark.skipif(
+        IS_PYPY,
+        reason="PyPy + xdist + ProcessPoolExecutor flake (pypa/setuptools#6345): "
+        "wheel intermittently built without its module",
+    )
+    def test_build_wheel(self, build_backend):
+        super().test_build_wheel(build_backend)
+
     # build_meta_legacy-specific tests
     def test_build_sdist_relative_path_import(self, tmpdir_cwd):
         # This must fail in build_meta, but must pass in build_meta_legacy
